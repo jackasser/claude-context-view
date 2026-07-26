@@ -1,0 +1,495 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code が今見ているもの</title>
+<style>
+/* ============================================================
+   Design tokens — GitHub Primer Primitives (functional themes)
+   https://github.com/primer/primitives  (MIT)
+   ============================================================ */
+:root{
+  --bg:#ffffff; --bg-muted:#f6f8fa; --bg-inset:#f6f8fa;
+  --fg:#1f2328; --fg-muted:#59636e;
+  --border:#d1d9e0; --border-muted:#d1d9e0b3;
+  --accent:#0969da; --accent-bg:#ddf4ff; --accent-border:#0969da;
+  --attention:#9a6700; --attention-bg:#fff8c5; --attention-border:#9a6700;
+  --success:#1a7f37; --done:#8250df; --severe:#bc4c00; --danger:#d1242f;
+  --shadow:0 1px 1px 0 #1f23280a, 0 1px 2px 0 #1f232808;
+}
+@media (prefers-color-scheme:dark){ :root{
+  --bg:#0d1117; --bg-muted:#151b23; --bg-inset:#010409;
+  --fg:#f0f6fc; --fg-muted:#9198a1;
+  --border:#3d444d; --border-muted:#3d444db3;
+  --accent:#4493f8; --accent-bg:#388bfd1a; --accent-border:#1f6feb;
+  --attention:#d29922; --attention-bg:#bb800926; --attention-border:#9e6a03;
+  --success:#3fb950; --done:#ab7df8; --severe:#db6d28; --danger:#f85149;
+  --shadow:0 1px 1px 0 #01040999, 0 1px 3px 0 #01040999;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --bg-muted:#151b23; --bg-inset:#010409;
+  --fg:#f0f6fc; --fg-muted:#9198a1;
+  --border:#3d444d; --border-muted:#3d444db3;
+  --accent:#4493f8; --accent-bg:#388bfd1a; --accent-border:#1f6feb;
+  --attention:#d29922; --attention-bg:#bb800926; --attention-border:#9e6a03;
+  --success:#3fb950; --done:#ab7df8; --severe:#db6d28; --danger:#f85149;
+  --shadow:0 1px 1px 0 #01040999, 0 1px 3px 0 #01040999;
+}
+:root[data-theme="light"]{
+  --bg:#ffffff; --bg-muted:#f6f8fa; --bg-inset:#f6f8fa;
+  --fg:#1f2328; --fg-muted:#59636e;
+  --border:#d1d9e0; --border-muted:#d1d9e0b3;
+  --accent:#0969da; --accent-bg:#ddf4ff; --accent-border:#0969da;
+  --attention:#9a6700; --attention-bg:#fff8c5; --attention-border:#9a6700;
+  --success:#1a7f37; --done:#8250df; --severe:#bc4c00; --danger:#d1242f;
+  --shadow:0 1px 1px 0 #1f23280a, 0 1px 2px 0 #1f232808;
+}
+
+/* ---------- base ---------- */
+*{ box-sizing:border-box; }
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",
+       "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+code,.mono{ font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; font-size:.9em; }
+code{ background:var(--bg-muted); padding:.12em .4em; border-radius:6px; }
+a{ color:var(--accent); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+
+.layout{ max-width:1180px; margin:0 auto; padding:0 24px 96px;
+         display:grid; grid-template-columns:212px minmax(0,1fr); gap:40px; }
+@media (max-width:900px){ .layout{ grid-template-columns:1fr; gap:0; padding:0 16px 64px; } }
+
+/* ---------- header ---------- */
+.masthead{ grid-column:1/-1; padding:40px 0 24px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+.masthead h1{ font-size:26px; line-height:1.25; margin:0 0 6px; letter-spacing:-.01em; }
+.masthead .sub{ color:var(--fg-muted); font-size:13px; margin:0;
+                display:flex; flex-wrap:wrap; gap:4px 16px; }
+.masthead .sub b{ color:var(--fg); font-weight:600; }
+
+/* ---------- sidebar ---------- */
+nav.toc{ position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto;
+         padding:8px 0 24px; font-size:13px; }
+@media (max-width:900px){ nav.toc{ display:none; } }
+nav.toc .lbl{ text-transform:uppercase; letter-spacing:.06em; font-size:11px; font-weight:600;
+              color:var(--fg-muted); padding:12px 8px 6px; }
+nav.toc a{ display:flex; justify-content:space-between; gap:8px; align-items:center;
+           padding:5px 8px; border-radius:6px; color:var(--fg); border-left:2px solid transparent; }
+nav.toc a:hover{ background:var(--bg-muted); text-decoration:none; }
+nav.toc a.on{ background:var(--bg-muted); border-left-color:var(--accent); font-weight:600; }
+nav.toc a .n{ color:var(--fg-muted); font-variant-numeric:tabular-nums; font-size:12px; }
+
+/* ---------- generic blocks ---------- */
+main{ min-width:0; }
+h2{ font-size:18px; margin:40px 0 4px; padding-bottom:8px; border-bottom:1px solid var(--border);
+    display:flex; align-items:baseline; gap:10px; scroll-margin-top:16px; }
+h2 .n{ font-size:12px; font-weight:400; color:var(--fg-muted); font-variant-numeric:tabular-nums;
+       margin-left:auto; }
+/* 検索バーが上に固定されているぶん、アンカー移動先を下げないと見出しが隠れる */
+section h2{ scroll-margin-top:78px; }
+.lede{ color:var(--fg-muted); font-size:13px; margin:10px 0 14px; }
+
+.callout{ border:1px solid var(--border); border-left:3px solid var(--accent);
+          background:var(--accent-bg); border-radius:6px; padding:12px 14px; font-size:13px; margin:16px 0; }
+.callout.warn{ border-left-color:var(--attention-border); background:var(--attention-bg); }
+.callout p{ margin:0; }
+.callout p+p{ margin-top:6px; }
+
+/* ---------- sequence ---------- */
+ol.seq{ list-style:none; margin:20px 0 0; padding:0; position:relative; }
+ol.seq::before{ content:""; position:absolute; left:21px; top:10px; bottom:14px; width:2px; background:var(--border); z-index:0; }
+ol.seq>li{ z-index:1; }
+.tokbadge{ font-size:11px; font-variant-numeric:tabular-nums; color:var(--fg-muted);
+           margin-left:auto; white-space:nowrap; }
+ol.seq>li{ position:relative; margin:0 0 6px; padding:11px 14px 12px 44px;
+           border:1px solid var(--border); border-radius:6px; background:var(--bg-muted); }
+ol.seq>li.opaque{ background:
+   repeating-linear-gradient(135deg,transparent 0 7px,var(--border-muted) 7px 8px), var(--bg); }
+ol.seq>li.you{ border-color:var(--accent-border); background:var(--accent-bg); }
+ol.seq>li.lazy{ background:var(--bg); border-style:dashed; }
+ol.seq>li::before{
+  content:attr(data-n); position:absolute; left:10px; top:11px;
+  width:24px; height:24px; border-radius:50%;
+  background:var(--accent); color:#fff; font-size:12px; font-weight:600;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 4px var(--bg); font-variant-numeric:tabular-nums;
+}
+ol.seq>li.lazy::before{ background:var(--bg); color:var(--fg-muted);
+  border:2px solid var(--border); font-size:13px; }
+.st{ font-weight:600; font-size:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.sd{ color:var(--fg-muted); font-size:13px; margin:4px 0 0; }
+.sd b{ color:var(--fg); }
+
+.chip{ font-size:11px; font-weight:500; line-height:18px; padding:0 8px; border-radius:999px;
+       border:1px solid var(--border); color:var(--fg-muted); background:var(--bg-muted); white-space:nowrap; }
+.chip.keep{ color:var(--success); border-color:var(--success); background:transparent; }
+.chip.gone{ color:var(--fg-muted); }
+.chip.lazy{ color:var(--done); border-color:var(--done); background:transparent; }
+.chip.warn{ color:var(--attention); border-color:var(--attention-border); background:var(--attention-bg); }
+
+/* ---------- token bar ---------- */
+.bar{ display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--bg-muted);
+      margin:14px 0 12px; }
+.bar div{ min-width:3px; }
+.legend{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px 20px; font-size:13px; }
+.legend .row{ display:flex; align-items:center; gap:8px; }
+.legend .sw{ width:10px; height:10px; border-radius:3px; flex:none; }
+.legend .nm{ color:var(--fg-muted); }
+.legend .v{ margin-left:auto; font-variant-numeric:tabular-nums; font-weight:600; }
+.total{ margin-top:12px; padding-top:12px; border-top:1px solid var(--border);
+        display:flex; font-size:13px; }
+.total .v{ margin-left:auto; font-variant-numeric:tabular-nums; font-weight:600; }
+
+/* ---------- toolbar ---------- */
+.toolbar{ position:sticky; top:0; z-index:5; background:var(--bg); padding:16px 0 12px;
+          margin-top:36px; border-bottom:1px solid var(--border); display:flex; gap:8px; }
+.toolbar input{ flex:1; min-width:0; padding:6px 12px; font-size:14px; font-family:inherit;
+  color:var(--fg); background:var(--bg); border:1px solid var(--border); border-radius:6px; box-shadow:var(--shadow); }
+.toolbar input:focus{ outline:none; border-color:var(--accent-border); box-shadow:0 0 0 3px var(--accent-bg); }
+.toolbar button{ padding:6px 12px; font-size:13px; font-family:inherit; font-weight:500; cursor:pointer;
+  color:var(--fg); background:var(--bg-muted); border:1px solid var(--border); border-radius:6px; white-space:nowrap; }
+.toolbar button:hover{ background:var(--border-muted); }
+
+/* ---------- item list ---------- */
+.box{ border:1px solid var(--border); border-radius:6px; overflow:hidden; box-shadow:var(--shadow); }
+.box details{ border-top:1px solid var(--border); }
+.box details:first-child{ border-top:none; }
+summary{ cursor:pointer; padding:10px 14px; list-style:none;
+         display:grid; grid-template-columns:14px minmax(0,1fr) auto; gap:4px 10px; align-items:center; }
+summary::-webkit-details-marker{ display:none; }
+summary:hover{ background:var(--bg-muted); }
+details[open]>summary{ background:var(--bg-muted); }
+.caret{ color:var(--fg-muted); font-size:11px; transition:transform .12s ease; }
+details[open] .caret{ transform:rotate(90deg); }
+.nm{ font-weight:600; font-size:13.5px; overflow-wrap:anywhere; }
+.tags{ display:flex; gap:6px; align-items:center; flex:none; }
+.size{ color:var(--fg-muted); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.desc{ grid-column:2/-1; color:var(--fg-muted); font-size:12.5px; overflow-wrap:anywhere; }
+.path{ grid-column:2/-1; color:var(--fg-muted); font-size:11.5px; overflow-wrap:anywhere; opacity:.8; }
+pre{ margin:0; padding:14px 16px 18px; background:var(--bg-inset);
+     border-top:1px solid var(--border); overflow-x:auto;
+     font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+     font-size:12px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.empty{ color:var(--fg-muted); font-size:13px; padding:14px; text-align:center; }
+.hidden{ display:none !important; }
+
+/* ---------- glossary ---------- */
+details.glossary{ border:1px solid var(--border); border-radius:6px; margin:16px 0 0; background:var(--bg-muted); }
+details.glossary>summary{ grid-template-columns:14px 1fr; font-size:13.5px; }
+details.glossary dl{ margin:0; padding:4px 16px 18px 40px; border-top:1px solid var(--border);
+                     background:var(--bg); border-radius:0 0 6px 6px; }
+details.glossary dt{ font-weight:600; font-size:13.5px; margin-top:14px; }
+details.glossary dd{ margin:2px 0 0; color:var(--fg-muted); font-size:13px; }
+
+/* ---------- icons ---------- */
+svg.i{ width:16px; height:16px; flex:none; stroke:currentColor; fill:none;
+       stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; vertical-align:-3px; }
+nav.toc a svg.i{ width:14px; height:14px; color:var(--fg-muted); margin-right:2px; }
+nav.toc a{ justify-content:flex-start; }
+nav.toc a .n{ margin-left:auto; }
+nav.toc a.on svg.i{ color:var(--accent); }
+h2 svg.i{ width:17px; height:17px; color:var(--accent); }
+.st svg.i{ color:var(--fg-muted); }
+
+/* ---------- context stack diagram ---------- */
+.stack{ display:flex; flex-direction:column; gap:3px; margin:18px 0 10px; }
+.layer{ display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:10px;
+        padding:9px 14px; border:1px solid var(--border); border-radius:6px;
+        background:var(--bg-muted); font-size:13px; position:relative; }
+.layer .lname{ font-weight:500; overflow-wrap:anywhere; }
+.layer .lval{ font-variant-numeric:tabular-nums; font-size:12px; color:var(--fg-muted); white-space:nowrap; }
+.layer.hidden-layer{ background:
+   repeating-linear-gradient(135deg,transparent 0 7px,var(--border-muted) 7px 8px), var(--bg); color:var(--fg-muted); }
+.layer.you{ border-color:var(--accent-border); background:var(--accent-bg); }
+.layer svg.i{ color:var(--fg-muted); }
+.layer.you svg.i{ color:var(--accent); }
+.stack .arrow{ text-align:center; color:var(--border); font-size:11px; line-height:1; margin:-1px 0; }
+.stack-key{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--fg-muted); margin-top:12px; }
+.stack-key span{ display:inline-flex; align-items:center; gap:6px; }
+.stack-key i{ width:22px; height:12px; border-radius:3px; border:1px solid var(--border); flex:none; }
+.stack-key i.h{ background:repeating-linear-gradient(135deg,transparent 0 5px,var(--border-muted) 5px 6px), var(--bg); }
+.stack-key i.v{ background:var(--bg-muted); }
+.stack-key i.y{ background:var(--accent-bg); border-color:var(--accent-border); }
+
+footer{ margin-top:56px; padding-top:16px; border-top:1px solid var(--border);
+        color:var(--fg-muted); font-size:12px; }
+</style>
+
+<div class="layout">
+  <div class="masthead">
+    <h1>Claude Code が今見ているもの</h1>
+    <p class="sub">
+      <span>プロジェクト <b id="proj"></b></span>
+      <span>生成 <b id="gen"></b></span>
+      <span id="path" class="mono"></span>
+    </p>
+  </div>
+
+  <nav class="toc" id="toc"></nav>
+
+  <main>
+    <div class="callout">
+      <p><b>このページは何か</b> ── AI（Claude Code）は、あなたが話しかける前に、パソコンの中にある何本かの指示書を自動で読み込んでいます。<b>その「読み込んだ中身」を人間が目で確かめるためのページ</b>です。</p>
+      <p><b>読み方</b> ── ①「何を、どの順に読み込むか」で全体像をつかむ → ② 下の各セクションで<b>実際の文章そのもの</b>を開いて確認する。</p>
+    </div>
+
+    <details class="glossary">
+      <summary><span class="caret">▶</span><b>はじめての方へ：このページに出てくる言葉</b></summary>
+      <dl>
+        <dt>コンテキスト</dt>
+        <dd>AI が「今この瞬間に見えている文章」のこと。人間でいう机の上に広げた資料に近く、ここに載っていないことは AI には見えていません。</dd>
+        <dt>コンテキストウィンドウ</dt>
+        <dd>その机の広さ（上限）。上限を超えると古いものから押し出されます。</dd>
+        <dt>トークン</dt>
+        <dd>AI が文章の量を数える単位。机の広さもこの単位で決まっています。このページの数字は<b>すべて概算</b>で、英数字は約4文字で1トークン、日本語などは1文字あたり約0.9トークンとして見積もっています。正確な値は Claude Code で <code>/context</code> と入力すると分かります。</dd>
+        <dt>ルール</dt>
+        <dd>CLAUDE.md が長くなった時に、話題ごとに分けて置いておく指示書。効き目は CLAUDE.md と同じです。「この種類のファイルを触る時だけ」という条件を付けることもできます。</dd>
+        <dt>CLAUDE.md</dt>
+        <dd>「このプロジェクトではこう動いてね」を人間が書いておく指示書。毎回いちばん強く効きます。</dd>
+        <dt>メモリ</dt>
+        <dd>AI が自分で書き足していく覚え書き。あなたの指摘や好みが溜まっていきます。</dd>
+        <dt>スキル</dt>
+        <dd>「この手順でやって」を1ファイルにまとめたもの。<b>呼び出した時だけ</b>読まれます。</dd>
+        <dt>サブエージェント</dt>
+        <dd>特定の役割を任せる別働隊の AI。本体とは別に動きます。</dd>
+        <dt>フック</dt>
+        <dd>決まったタイミングで<b>必ず自動実行される命令</b>。指示書と違って AI の判断に左右されません。</dd>
+        <dt>MCP</dt>
+        <dd>AI に外部サービス（ブラウザ、会計ソフト等）を触らせるための接続口。</dd>
+        <dt>システムプロンプト</dt>
+        <dd>Claude Code というソフト自体に最初から組み込まれている指示文。あなたが書いたものではなく、中身は非公開です。</dd>
+      </dl>
+    </details>
+
+    <h2 id="sec-seq">何を、どの順に読み込むか</h2>
+    <p class="lede">AI を起動してから、あなたの入力を受け取るまでの流れです。<b>上から順に「机の上」へ積み重なっていきます</b>。番号が白抜きのものは、起動時ではなく<b>必要になった時にはじめて</b>読まれます。</p>
+    <div class="stack-key">
+      <span><i class="v"></i>中身を見られる（このページの下で全文）</span>
+      <span><i class="h"></i>中身を見られない（分量だけ分かる）</span>
+      <span><i class="y"></i>ここから先があなたとの会話</span>
+    </div>
+    <ol class="seq" id="seq"></ol>
+
+    <h2 id="sec-tokens">合計するとどれくらいか</h2>
+    <p class="lede">上のカードに出ていた分量を、割合と合計で見たものです。丸数字は上の順番に対応します。<b>あなたが何か言う前から、すでにこれだけ使っています</b>。網掛けだった段階（AI 本体の指示文・作業環境の情報）は分量が分からないため含まれていません。</p>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+    <div class="total"><span>合計</span><span class="v" id="tot"></span></div>
+
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="名前・説明・本文から絞り込み（例: ingest、hook、双方向）">
+      <button id="toggle">すべて展開</button>
+    </div>
+
+    <div id="sections"></div>
+    <footer id="foot"></footer>
+  </main>
+</div>
+
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('payload').textContent);
+  const esc = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const tok = n => n;   // トークン数は生成時に算出済み
+  const num = n => n.toLocaleString();
+
+  /* ---- インラインSVGアイコン（外部依存なし・16px・線画） ---- */
+  const S = p => `<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`;
+  const ICON = {
+    settings: S('<path d="M2 4h5M11 4h3M2 12h3M9 12h5M2 8h7M13 8h1"/><circle cx="9" cy="4" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="11" cy="8" r="1.6"/>'),
+    system:   S('<rect x="4" y="4" width="8" height="8" rx="1.5"/><rect x="6.5" y="6.5" width="3" height="3" rx=".5"/><path d="M6 4V2M10 4V2M6 14v-2M10 14v-2M4 6H2M4 10H2M14 6h-2M14 10h-2"/>'),
+    mcp:      S('<path d="M5 2v4M11 2v4"/><rect x="3" y="6" width="10" height="4" rx="1.5"/><path d="M8 10v4"/>'),
+    skill:    S('<path d="M8 1.6l1.5 4.4 4.4 1.5-4.4 1.5L8 13.4 6.5 9 2.1 7.5 6.5 6z"/>'),
+    book:     S('<path d="M2.5 3.2A1.2 1.2 0 013.7 2H13v10.5H3.7a1.2 1.2 0 00-1.2 1.2z"/><path d="M2.5 13.7A1.2 1.2 0 013.7 12.5H13V14H3.7"/><path d="M5.2 5.2h4.6M5.2 7.6h4.6"/>'),
+    rules:    S('<path d="M3 4h1M3 8h1M3 12h1M6.5 4h6.5M6.5 8h6.5M6.5 12h4"/>'),
+    memory:   S('<ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/><path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>'),
+    agent:    S('<rect x="3" y="6" width="10" height="7" rx="2"/><path d="M8 6V3.5"/><circle cx="8" cy="2.6" r="1"/><path d="M6.2 9.2v1M9.8 9.2v1"/>'),
+    hook:     S('<path d="M9.2 1.5L4.3 8.6h3.3l-.8 5.9 5-7.1H8.5z"/>'),
+    command:  S('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.6l2 1.6-2 1.6M8.6 10.2h2.6"/>'),
+    chat:     S('<path d="M13.5 9.5a1.5 1.5 0 01-1.5 1.5H6l-3 2.5V4a1.5 1.5 0 011.5-1.5H12A1.5 1.5 0 0113.5 4z"/>'),
+    clock:    S('<circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.4 1.6"/>'),
+    chart:    S('<path d="M2.5 13.5h11"/><rect x="3.6" y="8" width="2.4" height="4" rx=".6"/><rect x="7.3" y="4.6" width="2.4" height="7.4" rx=".6"/><rect x="11" y="6.6" width="2.4" height="5.4" rx=".6"/>'),
+    layers:   S('<path d="M8 1.8l6 3-6 3-6-3z"/><path d="M2 8l6 3 6-3M2 11.2l6 3 6-3"/>'),
+  };
+  const SEC_ICON = { settings:'settings',
+                     configFiles:'book', rules:'rules', memory:'memory', agents:'agent',
+                     hooks:'hook', commands:'command', skills:'skill', mcpServers:'mcp',
+                     seq:'layers', stack:'layers', tokens:'chart' };
+
+  document.getElementById('proj').textContent = D.project;
+  document.getElementById('gen').textContent  = D.generatedAt;
+  document.getElementById('path').textContent = D.projectPath || '';
+
+  const cs0 = D.contextStats||{};
+
+  /* ================= 読み込む順番（＝積み重なる順番） ================= */
+  const OK='中身を見られる', NG='中身を見られない', PART='一部だけ見られる',
+        LAZY='使う時だけ読む', OUT='会話そのもの';
+  const SEQ = [
+    { t:"設定ファイルを読む", tag:OK, jump:"settings", d:
+      "「どのフックを動かすか」「どのモデルを使うか」「何を許可するか」といった<b>動作の決めごと</b>を読み込みます。会社共通 → あなた個人 → このプロジェクト → この端末だけ、の順に読み、<b>後に読んだものが前の設定を上書き</b>します（会社共通のものだけは上書きできません）。" },
+    { t:"AI 本体の指示文を組み立てる", tag:NG, jump:null, d:
+      "Claude Code というソフトに<b>最初から組み込まれている指示文</b>と、使える道具（ファイルを読む・書く・コマンドを実行する等）の説明書が組み立てられます。あなたが書いたものではなく、<b>中身は公開されておらず、パソコンにも保存されません</b>。量だけは <code>/context</code> というコマンドで確認できます。" },
+    { t:"メモリ（AI の覚え書き）を読む", tag:OK, jump:"memory", d:
+      "AI が自分で書き溜めた覚え書きです。<b>CLAUDE.md より先に読まれます</b>。読まれるのは<b>目次にあたる1ファイルの先頭200行まで</b>で、個別の詳しいメモは必要になった時に読みに行きます。" },
+    { t:"作業環境の情報を読む", tag:NG, jump:null, d:
+      "今どのフォルダで作業しているか、OS は何か、Git で管理されているか、といった<b>環境の情報</b>が自動で渡されます。" },
+    { t:"外部サービス（MCP）につなぐ", tag:OK, jump:"mcpServers", d:
+      "ブラウザ操作や会計ソフトなど、外部サービスへの接続です。<b>既定では「どんなサービスが使えるか」という名前の一覧だけ</b>が読まれ、詳しい使い方は必要になった時に取りに行きます。そのため、つないだサービスが増えても普段はほとんどかさばりません。" },
+    { t:"スキル・サブエージェントの「目次」を読む", tag:OK, jump:"skills", d:
+      "スキルの<b>名前と一行説明だけ</b>を読みます。中身は読みません。だから100件あっても、かさばるのは数千トークンで済みます。サブエージェント（別働隊）も同じく説明文で判断される仕組みです。" },
+    { t:"CLAUDE.md を読む", tag:OK, jump:"configFiles", d:
+      "あなたが書いた指示書です。組織共通 → あなた個人 → プロジェクト、と<b>広い範囲から狭い範囲へ</b>順に読まれます。ただし設定ファイルと違って<b>上書きではなく、すべてつなげて</b>渡されます。そのため<b>矛盾する指示が2か所にあると、AI がどちらに従うかは決まっていません</b>。他のファイルを取り込む書き方（<code>@ファイル名</code>）をしていれば、それも一緒に読まれます。" },
+    { t:"ルールを読む", tag:OK, jump:"rules", d:
+      "CLAUDE.md が長くなった時に、話題ごとに分けて置いておくファイルです。「特定の種類のファイルを触る時だけ読む」という指定がないものは、ここで毎回読まれます（効き目は CLAUDE.md と同じ）。" },
+    { t:"開始時のフックを実行する", tag:OK, jump:"hooks", d:
+      "決められたコマンドが自動で実行され、その結果が AI に渡されます。<b>ここまでが「あなたが何か言う前」に済んでいること</b>です。" },
+    { t:"あなたの入力 → AI の応答", tag:OUT, jump:null, d:
+      "ここから会話が始まります。あなたの発言、AI が読んだファイル、実行したコマンドの結果が<b>すべて机の上に積み重なっていきます</b>。フックは入力時とツール実行の前後にも自動で動きます。" },
+    { t:"スキルの中身", tag:LAZY, lazy:true, jump:"skills", d:
+      "<code>/ingest</code> のように<b>呼び出した瞬間に初めて</b>、そのスキルの全文が読まれます。" },
+    { t:"条件つきのルール・下の階層の CLAUDE.md", tag:LAZY, lazy:true, jump:"rules", d:
+      "「この種類のファイルを触る時だけ」と指定されたルールは、<b>実際にそのファイルを読んだ時</b>に追加されます。サブフォルダの指示書も同じです。" },
+    { t:"メモリの個別ファイル", tag:LAZY, lazy:true, jump:"memory", d:
+      "目次を見て、必要だと判断した時にだけ読みに行きます。" },
+  ];
+  ['settings','system','memory','system','mcp','skill','book','rules','hook','chat','skill','rules','memory']
+    .forEach((k,i)=>{ if(SEQ[i]) SEQ[i].ic=k; });
+  // 分量が判明している段階だけ実測値を添える（順番は SEQ の並びに対応）
+  const SEQ_TOKENS = {
+    2: cs0.autoMemoryTokens || 0,
+    5: cs0.skillsDescTokens || 0,
+    6: (cs0.globalClaudeTokens||0) + (cs0.projectClaudeTokens||0),
+  };
+  let n=0;
+  document.getElementById('seq').innerHTML = SEQ.map((s,i)=>{
+    const cls = s.tag===OK?'keep' : s.tag===LAZY?'lazy' : s.tag===PART?'warn' : 'gone';
+    const box = s.lazy?'lazy' : s.tag===OUT?'you' : s.tag===NG?'opaque' : '';
+    const t = SEQ_TOKENS[i];
+    const badge = t ? `<span class="tokbadge">約 ${num(t)} トークン</span>`
+                    : (s.tag===NG ? `<span class="tokbadge">分量も分からない</span>` : '');
+    return `<li data-n="${s.lazy?'·':++n}" class="${box}">
+      <div class="st">${ICON[s.ic]||''}${s.t}<span class="chip ${cls}">${s.tag}</span>${badge}</div>
+      <p class="sd">${s.d}${s.jump?` <a href="#sec-${s.jump}">実際の中身 →</a>`:''}</p>
+    </li>`;
+  }).join('');
+
+  /* ================= トークン内訳 ================= */
+  const cs = D.contextStats||{};
+  const parts=[
+    ['③ メモリ（AI の覚え書き）',       cs.autoMemoryTokens||0,    'var(--severe)'],
+    ['⑤ 外部サービス（MCP）',           cs.mcpToolsTokens||0,      'var(--attention)'],
+    ['⑥ スキルの「目次」',              cs.skillsDescTokens||0,    'var(--success)'],
+    ['⑦ CLAUDE.md（このプロジェクト）', cs.projectClaudeTokens||0, 'var(--accent)'],
+    ['⑦ CLAUDE.md（あなた個人）',       cs.globalClaudeTokens||0,  'var(--done)'],
+    ['⑧ ルール',                        cs.rulesTokens||0,         'var(--danger)'],
+  ].filter(p=>p[1]>0);
+  const total=parts.reduce((a,p)=>a+p[1],0);
+  document.getElementById('bar').innerHTML=parts.map(p=>
+    `<div style="width:${(p[1]/total*100).toFixed(2)}%;background:${p[2]}" title="${p[0]}"></div>`).join('');
+  document.getElementById('legend').innerHTML=parts.map(p=>
+    `<div class="row"><i class="sw" style="background:${p[2]}"></i><span class="nm">${p[0]}</span><span class="v">${num(p[1])}</span></div>`).join('');
+  document.getElementById('tot').textContent = num(total)+' トークン';
+
+  /* ================= セクション ================= */
+  // 並びは上の「何を、どの順に読み込むか」と同じ順にする
+  const SECTIONS=[
+    ['settings','設定ファイル（動作の決めごと）',
+     '順番 1。どのフックを動かすか・どのモデルを使うか・何を許可するかを決めるファイルです。'+
+     '<b>上から順に読まれ、下にあるものが上を書き換えます</b>。'+
+     '秘密が入りうる項目（キー・トークン等）は <code>********</code> で伏せています。'],
+    ['hooks','フック（自動実行される命令）',
+     '順番 1 で「何を実行するか」が決まり、9 以降のタイミングで自動的に走ります。<b>お願いではなく命令</b>なので、AI の判断に関係なく必ず実行されます。'],
+    ['memory','メモリ（AI 自身の覚え書き）',
+     '順番 3。AI があなたの指摘や好みを書き溜めたもの。<b>CLAUDE.md より先に読まれます</b>。毎回読まれるのは目次だけで、下の個別ファイルは必要な時だけ読まれます。'],
+    ['mcpServers','MCP（外部サービスとの接続）',
+     '順番 5。各サービスが渡してくる<b>説明文の全文</b>と、読み込まれた<b>ツール名の一覧</b>です。'+
+     '既定ではツールの詳しい使い方は読まれず、名前だけが入っています。'+
+     'この部分はセッションの記録から復元しています。'],
+    ['skills','スキル',
+     '順番 6。毎回読まれるのは一行説明だけです。中身は呼び出した瞬間にはじめて読まれます。'],
+    ['agents','サブエージェント（別働隊）',
+     '順番 6。説明文をもとに「この仕事を任せるか」が判断され、中身は呼び出された時に読まれます。'],
+    ['configFiles','CLAUDE.md',
+     '順番 7。あなたが書いた指示書です。毎回そのまま全文が渡されるので、<b>AI の動きを変えたければまずここ</b>です。'],
+    ['rules','ルール（話題ごとの指示書）',
+     '順番 8。CLAUDE.md が長くなった時に切り出しておくもの。効き目は CLAUDE.md と同じです。'],
+    ['commands','スラッシュコマンド',
+     'あなたが <code>/</code> で呼び出した時だけ展開される定型文。ふだんは読まれていません。'],
+  ];
+  const NOTES=D.notes||{};
+
+  document.getElementById('sections').innerHTML = SECTIONS.map(([key,label,desc])=>{
+    const items=D.items[key]||[];
+    const rows = items.length ? `<div class="box">`+items.map(it=>{
+      const b=it.body||'';
+      return `<details class="item" data-hay="${esc((it.name||'')+' '+(it.description||'')+' '+(it.filePath||'')+' '+b).toLowerCase()}">
+  <summary>
+    <span class="caret">▶</span>
+    <span class="nm">${esc(it.name)}</span>
+    <span class="tags">
+      ${it.flag?`<span class="chip warn">${esc(it.flag)}</span>`:''}
+      ${it.scopeLabel?`<span class="chip">${esc(it.scopeLabel)}</span>`:''}
+      <span class="size">${num(b.length)} 文字 ・ 約 ${num(it.tokens!=null?it.tokens:0)} トークン</span>
+    </span>
+    ${it.description?`<span class="desc">${esc(it.description)}</span>`:''}
+    ${it.filePath?`<span class="path mono">${esc(it.filePath)}</span>`:''}
+  </summary>
+  <pre>${esc(b)}</pre>
+</details>`;}).join('')+`</div>` : `<div class="box"><p class="empty">検出なし</p></div>`;
+    return `<section data-sec="${key}">
+      <h2 id="sec-${key}">${ICON[SEC_ICON[key]]||''}${label}<span class="n">${items.length} 件</span></h2>
+      <p class="lede">${desc}</p>
+      ${NOTES[key]?`<div class="callout warn"><p>${NOTES[key]}</p></div>`:''}
+      ${rows}
+    </section>`;
+  }).join('');
+
+  /* ================= 目次 ================= */
+  const NAV=[['seq','何を、どの順に読むか',''],['tokens','合計するとどれくらいか','']]
+    .concat(SECTIONS.map(([k,l])=>[k,l,(D.items[k]||[]).length]));
+  document.getElementById('toc').innerHTML='<div class="lbl">目次</div>'+
+    NAV.map(([k,l,c])=>`<a href="#sec-${k}" data-t="${k}">${ICON[SEC_ICON[k]]||''}<span>${l}</span>${c!==''?`<span class="n">${c}</span>`:''}</a>`).join('');
+
+  [['sec-seq','layers'],['sec-tokens','chart']].forEach(([id,k])=>{
+    const h=document.getElementById(id); if(h) h.insertAdjacentHTML('afterbegin',ICON[k]);
+  });
+
+  const links=[...document.querySelectorAll('nav.toc a')];
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){
+      const id=e.target.id.replace('sec-','');
+      links.forEach(a=>a.classList.toggle('on',a.dataset.t===id));
+    }});
+  },{rootMargin:'0px 0px -75% 0px'});
+  document.querySelectorAll('h2[id]').forEach(h=>obs.observe(h));
+
+  /* ================= 絞り込み・展開 ================= */
+  document.getElementById('q').addEventListener('input',e=>{
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('section[data-sec]').forEach(sec=>{
+      let shown=0;
+      sec.querySelectorAll('.item').forEach(el=>{
+        const hit=!q||el.dataset.hay.includes(q);
+        el.classList.toggle('hidden',!hit); if(hit)shown++;
+      });
+      sec.classList.toggle('hidden', !!q && shown===0);
+    });
+  });
+  const btn=document.getElementById('toggle');
+  btn.addEventListener('click',()=>{
+    const open=btn.dataset.on!=='1';
+    document.querySelectorAll('details.item:not(.hidden)').forEach(d=>d.open=open);
+    btn.dataset.on=open?'1':'0';
+    btn.textContent=open?'すべて閉じる':'すべて展開';
+  });
+
+  document.getElementById('foot').innerHTML =
+    `<b>トークン数はすべて概算です。</b>英数字は約4文字で1トークン、日本語などは1文字あたり約0.9トークンとして見積もっています。`+
+    `正確な値は Claude Code で <code>/context</code> と入力して確認してください。<br>`+
+    `読み込む順番は Claude Code の公式ドキュメント（memory・settings・hooks・context-window）に基づいています。`+
+    `MCP の情報は${D.sessionFile?`直近のセッション記録（<span class="mono">${esc(D.sessionFile)}</span>）`:'セッション記録'}から復元しています。<br>`+
+    `配色は <a href="https://github.com/primer/primitives">GitHub Primer Primitives</a>（MIT）を使用。`;
+})();
+</script>

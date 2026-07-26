@@ -1,0 +1,17 @@
+{
+  "name": "context-view",
+  "description": "Claude Code が起動時に読み込んでいるものを、実際の本文つきで1枚のHTMLにまとめて可視化する。外部依存なし。",
+  "version": "1.0.0",
+  "author": {
+    "name": "つむぎや"
+  },
+  "license": "MIT",
+  "keywords": [
+    "context",
+    "visualization",
+    "claude-md",
+    "mcp",
+    "audit",
+    "japanese"
+  ]
+}

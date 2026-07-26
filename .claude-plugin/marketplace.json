@@ -1,0 +1,17 @@
+{
+  "name": "context-view",
+  "owner": {
+    "name": "つむぎや"
+  },
+  "plugins": [
+    {
+      "name": "context-view",
+      "source": "./plugins/context-view",
+      "description": "Claude Code が今どんな情報を読み込んでいるかを1枚のHTMLで確認する。CLAUDE.md・ルール・メモリ・スキル・サブエージェント・フック・MCP・設定ファイルの実本文と読み込み順を表示する。",
+      "version": "1.0.0",
+      "author": {
+        "name": "つむぎや"
+      }
+    }
+  ]
+}
