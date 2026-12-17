@@ -26,22 +26,27 @@ IT に詳しくない人向けに、冒頭に用語集（コンテキスト／�
 
 ## インストール
 
+プラグインとして使う場合は、[リポジトリの導入手順](https://github.com/jackasser/claude-context-view#インストール)に従ってください。
+以下はスキルだけをコピーする場合の手順です。リポジトリをダウンロードし、その直下で実行します。
+
 ### 個人用（すべてのプロジェクトで使う）
 
 ```bash
-git clone <このリポジトリ> /tmp/context-view
-cp -r /tmp/context-view/.claude/skills/context-view ~/.claude/skills/
+mkdir -p ~/.claude/skills
+cp -r plugins/context-view/skills/context-view ~/.claude/skills/
 ```
 
 Windows (PowerShell):
 
 ```powershell
-Copy-Item -Recurse .\.claude\skills\context-view "$env:USERPROFILE\.claude\skills\"
+New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse .\plugins\context-view\skills\context-view "$HOME\.claude\skills\"
 ```
 
 ### プロジェクト用（チームで共有する）
 
-`.claude/skills/context-view/` に置いて、リポジトリにコミットします。
+`plugins/context-view/skills/context-view/` をフォルダごと共有先の `.claude/skills/` にコピーします。
+共有先で `.claude/skills/context-view/SKILL.md` があることを確認し、フォルダごとコミットします。
 
 ### 確認
 
@@ -51,7 +56,7 @@ Claude Code を再起動し、`/context-view` が候補に出れば導入でき�
 ## 使い方
 
 Claude Code に頼む場合はそのまま日本語で伝えれば動きます。
-自分で実行する場合:
+個人用にコピーしたスキルを Bash から直接実行する例です。
 
 ```bash
 python ~/.claude/skills/context-view/scripts/context_view.py

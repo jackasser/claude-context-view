@@ -60,14 +60,15 @@ IT に詳しくない人向けに、冒頭に用語集（コンテキスト／�
 
 ## 手動で実行する
 
-Claude Code を介さずに直接実行することもできます。
+このリポジトリをダウンロードした場合は、リポジトリの直下で次のように実行できます。
+「対象フォルダ」は、確認したいプロジェクトのパスに置き換えてください。
 
 ```bash
-python <プラグインの場所>/skills/context-view/scripts/context_view.py
-python ... context_view.py /path/to/project      # 対象を指定する
-python ... context_view.py --out ./view.html     # 出力先を指定する
+python plugins/context-view/skills/context-view/scripts/context_view.py "対象フォルダ"
+python plugins/context-view/skills/context-view/scripts/context_view.py "対象フォルダ" --out ./view.html
 ```
 
+対象を省くと `CLAUDE_PROJECT_DIR`、未設定なら現在のフォルダを調べます。
 標準出力の1行目が生成された HTML のパスです。
 
 ## 制約
