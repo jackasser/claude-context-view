@@ -11,16 +11,19 @@ Claude Code が起動時に読み込んでいるものを、**実際の本文つ
 
 ## 使い方
 
+この `SKILL.md` と同じフォルダを基準に [scripts/context_view.py](scripts/context_view.py) の絶対パスを求める。
+作業フォルダは変えず、下の「スクリプトの絶対パス」をそのパスに置き換えて実行する。
+
 ```bash
-python .claude/skills/context-view/scripts/context_view.py
+python "スクリプトの絶対パス"
 ```
 
 - 引数なしなら `CLAUDE_PROJECT_DIR`、無ければカレントディレクトリを対象にする
-- 対象を明示する場合: `python ... context_view.py /path/to/project`
+- 対象を明示する場合は末尾にプロジェクトのパスを引用符で囲んで付ける
 - 出力先を指定する場合: `--out ./context-view.html`（省略時は OS の一時フォルダ）
 - 標準出力の1行目が生成したHTMLのパス。**ブラウザで開くよう案内する**
 
-このリポジトリのように uv を使う場合は `uv run --no-project python ...` とする。
+uv を使う場合は先頭の `python` を `uv run --no-project python` に置き換える。
 
 **外部ライブラリ不要**（Python 3.8+ の標準ライブラリのみ）。ネットワーク通信もしない。
 
@@ -57,4 +60,4 @@ Claude Code 公式ドキュメントの起動タイムラインに基づく。�
 
 ## 配布
 
-`.claude/skills/context-view/` フォルダごと配れば動く。詳細は同フォルダの `README.md` を参照。
+スキルだけを配る場合は、この `SKILL.md` があるフォルダを `scripts/` ごと配る。詳細は同フォルダの [README.md](README.md) を参照。
