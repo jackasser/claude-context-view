@@ -200,7 +200,7 @@ def collect_mcp(proj):
         servers.setdefault(key, {"name": nm, "tools": [], "body": ""})
         servers[key].update(name=nm, body=body)
 
-    # 設定ファイルにあるのに一度も読み込まれていないサーバーも拾う
+    # セッション記録に名前がなくても、設定に登録したサーバーを表示する
     for path in [os.path.join(proj, ".mcp.json"),
                  os.path.join(proj, ".claude", "settings.json"),
                  os.path.join(CLAUDE_HOME, "settings.json")]:
@@ -220,14 +220,14 @@ def collect_mcp(proj):
         if s["body"]:
             parts.append("【このサーバーがAIに渡している説明文（全文）】\n\n" + s["body"].strip())
         else:
-            parts.append("【説明文は渡されていません】")
+            parts.append("【説明文の記録なし】")
         if s["tools"]:
             parts.append("【使えるツール %d 個（起動時は名前だけが読まれ、"
                          "詳しい使い方は必要になった時に取りに行く）】\n" % len(s["tools"])
                          + "\n".join("・" + t for t in s["tools"]))
         else:
-            parts.append("【このセッションではツールが読み込まれていません】\n"
-                         "設定には書かれていますが、接続できていない可能性があります。")
+            parts.append("【ツール名の記録なし】\n"
+                         "この表示だけでは接続の成否は分かりません。")
         # 認証用ツールしか無い＝まだつないでいない
         unconnected = bool(s["tools"]) and all(
             t.startswith(("authenticate", "complete_authentication")) for t in s["tools"])
@@ -235,7 +235,7 @@ def collect_mcp(proj):
             s["name"], "\n\n".join(parts), "",
             "ツール %d 個" % len(s["tools"]),
             "ツール %d 個" % len(s["tools"]),
-            "未接続" if unconnected else ("" if s["tools"] else "読み込まれていない")))
+            "未接続" if unconnected else ("" if s["tools"] else "ツール名の記録なし")))
     out.sort(key=lambda x: -len(x["body"]))
     return out
 
