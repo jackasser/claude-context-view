@@ -489,7 +489,9 @@ footer{ margin-top:56px; padding-top:16px; border-top:1px solid var(--border);
     `<b>トークン数はすべて概算です。</b>英数字は約4文字で1トークン、日本語などは1文字あたり約0.9トークンとして見積もっています。`+
     `正確な値は Claude Code で <code>/context</code> と入力して確認してください。<br>`+
     `読み込む順番は Claude Code の公式ドキュメント（memory・settings・hooks・context-window）に基づいています。`+
-    `MCP の情報は${D.sessionFile?`直近のセッション記録（<span class="mono">${esc(D.sessionFile)}</span>）`:'セッション記録'}から復元しています。<br>`+
+    (D.sessionFile
+      ? `MCP の説明文とツール名の参照元はセッション記録（<span class="mono">${esc(D.sessionFile)}</span>）です。<br>`
+      : 'セッション記録が見つかりません。MCP 欄には設定に登録したサーバー名だけを表示します。<br>')+
     `配色は <a href="https://github.com/primer/primitives">GitHub Primer Primitives</a>（MIT）を使用。`;
 })();
 </script>
