@@ -80,6 +80,8 @@ python plugins/context-view/skills/context-view/scripts/context_view.py "対象�
 
 ## 共有するときの注意
 
+プロジェクトのパスを指定しても、同名や似た名前の別のプロジェクトの記録が混じることがあります。[メモリと MCP の参照元の確認方法](plugins/context-view/skills/context-view/README.md#共有するときの注意)
+
 生成される HTML には **`CLAUDE.md`・メモリ・設定ファイルの中身がそのまま入ります**。
 設定とフックの定義では、キー名に `key` / `token` / `secret` / `password` / `passwd` / `credential` / `auth` を含む項目の文字列を
 `********` に置き換えます。本文や配列内の文字列などはそのまま残ることがあります。
